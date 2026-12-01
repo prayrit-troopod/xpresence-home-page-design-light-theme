@@ -225,6 +225,21 @@ p{margin:0}
 .ds-act{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:8px}
 .ds .btn{background:#F3F3F0;color:#000;border-color:#F3F3F0}
 .ds .text-link{color:#F3F3F0}
+/* Phones: photo first (cropped to the box), fading into black, then the copy below it, not over the bottles */
+@media (max-width:899px){
+  .ds{aspect-ratio:auto;justify-content:flex-start;padding-bottom:28px}
+  .ds-media{position:relative;inset:auto;order:-1;aspect-ratio:auto;height:min(80vw,440px);overflow:hidden}
+  .ds-media img{object-position:50% 60%}
+  .ds-media::after{background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.55) 16%,rgba(0,0,0,0) 36%)}
+  .ds-copy{padding:0 var(--gutter);margin-top:-28px;gap:10px}
+  .ds h2{font-size:clamp(1.8rem,7.4vw,2.3rem)}
+  .ds-copy p{font-size:15px;line-height:1.45}
+  .ds-specs{flex-wrap:nowrap;gap:6px}
+  .ds-specs li{height:28px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+  .ds-act{margin-top:4px}
+  @media (max-width:359px){.ds-specs{flex-wrap:wrap}}
+}
+
 @media (min-width:900px){
   /* Desktop: a contained tile (DESIGN.md product tile, 18px radius) inside the page margins. Copy on a solid
      near-black panel on the left, the creative on the right cropped to the box, softly blended into the panel.
