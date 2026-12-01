@@ -322,6 +322,33 @@ p{margin:0}
   .f-opts{border:0;border-top:1px solid var(--hair);margin:6px -6px 0;padding:6px 6px 0;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent)}
   .f-status:not([hidden]){display:none} /* the matching card already says why */
 }
+
+/* Phones: the products become a spotlight carousel. One card at a time, snapped to the centre with the next one
+   peeking; the card in focus is full strength with a fine border in its fragrance colour, the others recede.
+   A pager below names the product in focus and has one dot per product (in its colour) to jump to it. */
+.card[data-p="focus"]{--c:#1F8977}
+.card[data-p="warmth"]{--c:#BF692C}
+.card[data-p="power"]{--c:#243D5C}
+.card[data-p="set"]{--c:#1C1A17}
+.g-pager{display:none}
+@media (max-width:699px){
+  .grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-top:20px;padding-bottom:6px;scroll-padding:0 var(--gutter)}
+  .grid::-webkit-scrollbar{display:none}
+  .grid > .card{flex:0 0 84%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.55;transform:scale(.93);transition:opacity .45s var(--ease),transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease)}
+  .grid > .card.is-on{opacity:1;transform:none;border-color:var(--c);box-shadow:0 18px 40px -22px rgba(28,26,23,.45)}
+  .grid > .card[data-reveal]{transition:opacity .45s var(--ease),transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease)}
+  .grid > .empty{flex:0 0 100%}
+  .g-pager{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gutter) var(--section)}
+  .g-pager[hidden]{display:none}
+  .g-now{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .g-now b{font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);margin-right:8px}
+  .g-dots{display:flex;align-items:center;gap:10px}
+  .g-dots button{width:8px;height:8px;border-radius:999px;background:var(--c);opacity:.3;padding:0;transition:width .35s var(--ease),opacity .35s var(--ease)}
+  .g-dots button[aria-current="true"]{width:26px;opacity:1}
+  .g-dots button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+  .g-dots button[data-p="set"]{background:conic-gradient(#1F8977 0 33.3%,#BF692C 0 66.6%,#243D5C 0)}
+}
+@media (max-width:699px) and (prefers-reduced-motion:reduce){.grid > .card{transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -704,6 +731,52 @@ p{margin:0}
     $('toastText').textContent = (set ? 'Discovery Set' : P[k].name) + ' added to your bag';
     const t = $('toast'); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400);
   });
+
+
+  /* Phones: spotlight carousel for the products (layout in CSS). Marks the card nearest the centre, keeps the
+     pager in step, and rebuilds the pager when the filter hides or shows cards. Desktop is untouched. */
+  (function productCarousel() {
+    const grid = document.getElementById('grid');
+    if (!grid) return;
+    const mq = matchMedia('(max-width: 699px)');
+    const pager = document.createElement('div');
+    pager.className = 'g-pager'; pager.setAttribute('aria-label', 'Products');
+    pager.innerHTML = '<p class="g-now" aria-live="polite"></p><div class="g-dots"></div>';
+    grid.insertAdjacentElement('afterend', pager);
+    const now = pager.querySelector('.g-now'), dotsEl = pager.querySelector('.g-dots');
+    const shown = () => [...grid.querySelectorAll('.card')].filter(c => !c.hidden);
+    const nameOf = c => { const h = c.querySelector('.c-name h2, h2, h3'); return h ? h.textContent.trim() : ''; };
+    let cards = [], cur = -1, raf;
+    function build() {
+      cards = shown();
+      cur = -1;
+      pager.hidden = cards.length < 2;
+      dotsEl.innerHTML = cards.map((c, i) => '<button type="button" data-i="' + i + '" data-p="' + (c.dataset.p || '') + '" style="--c:' + (getComputedStyle(c).getPropertyValue('--c') || '#1C1A17') + '" aria-label="Show ' + nameOf(c).replace(/"/g, '') + '"></button>').join('');
+      grid.scrollLeft = 0;
+      sync();
+    }
+    function sync() {
+      if (!mq.matches || !cards.length) { grid.querySelectorAll('.card.is-on').forEach(c => c.classList.remove('is-on')); return; }
+      const g = grid.getBoundingClientRect(), mid = g.left + g.width / 2;
+      let best = 0, bestD = Infinity;
+      cards.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
+      if (best === cur) return;
+      cur = best;
+      cards.forEach((c, i) => { c.classList.toggle('is-on', i === best); c.classList.add('in'); });
+      [...dotsEl.children].forEach((d, i) => d.setAttribute('aria-current', i === best ? 'true' : 'false'));
+      now.innerHTML = '<b>' + nameOf(cards[best]) + '</b>' + (best + 1) + ' of ' + cards.length;
+    }
+    grid.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+    dotsEl.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const c = cards[+b.dataset.i]; if (!c) return;
+      grid.scrollTo({ left: c.offsetLeft - (grid.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+    });
+    new MutationObserver(build).observe(grid, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true });
+    mq.addEventListener('change', () => { cur = -1; sync(); });
+    addEventListener('resize', () => { cur = -1; sync(); });
+    build();
+  })();
 
   /* Reveal */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
