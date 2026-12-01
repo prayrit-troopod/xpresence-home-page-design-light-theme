@@ -20,11 +20,11 @@
   --focus:#1F8977;--warmth:#BF692C;--power:#243D5C;
   --display:"PP Cirka","Cormorant Garamond",Garamond,"Times New Roman",serif;
   --text:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --gutter:20px;--section:clamp(64px,8vw,120px);--head-gap:clamp(28px,3.2vw,48px);--nav:52px;
+  --gutter:20px;--section:clamp(56px,6vw,88px);--head-gap:clamp(24px,2.6vw,40px);--nav:52px;
   --ease:cubic-bezier(.2,.7,.2,1);
   color-scheme:light;
 }
-@media (min-width:900px){:root{--gutter:max(5vw,calc((100vw - 1360px) / 2))}}
+@media (min-width:900px){:root{--gutter:max(4vw,calc((100vw - 1800px) / 2))}}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--tile-a);color:var(--body);font-family:var(--text);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -186,6 +186,8 @@ p{margin:0}
 @media (max-width:699px){.c-media{aspect-ratio:1/1}}
 @media (min-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1500px){.c-media{aspect-ratio:1/1}.grid{gap:16px}}
+@media (min-width:1100px) and (max-height:820px){.c-media{aspect-ratio:1/1}}
 .empty{grid-column:1 / -1;text-align:center;padding:40px 0;color:var(--muted)}
 
 /* Compare */
@@ -224,17 +226,26 @@ p{margin:0}
 .ds .btn{background:#F3F3F0;color:#000;border-color:#F3F3F0}
 .ds .text-link{color:#F3F3F0}
 @media (min-width:900px){
-  .ds{aspect-ratio:1672/941;max-height:min(92vh,900px);min-height:560px;justify-content:center}
-  .ds-media img{object-position:62% 50%}
-  .ds-media::after{background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.74) 34%,rgba(0,0,0,.22) 50%,rgba(0,0,0,0) 60%)}
-  .ds-copy{padding:var(--section) 0 var(--section) var(--gutter);max-width:calc(var(--gutter) + min(500px, 36vw))}
-  .ds h2{font-size:clamp(2.1rem,4vw,3.8rem)}
+  /* Desktop: a contained tile (DESIGN.md product tile, 18px radius) inside the page margins. Copy on a solid
+     near-black panel on the left, the creative on the right cropped to the box, softly blended into the panel.
+     Fixed comfortable height, normal section spacing above and below, so it never fills the screen. */
+  .ds{display:grid;grid-template-columns:minmax(0,clamp(440px,40%,620px)) minmax(0,1fr);width:auto;margin:var(--section) var(--gutter) 0;border-radius:18px;aspect-ratio:auto;height:clamp(500px,64vh,720px);max-height:none;min-height:0;background:#0B0B0B;overflow:hidden;justify-content:stretch}
+  .ds-media{position:relative;inset:auto;grid-column:2;grid-row:1;min-height:0}
+  .ds-media img{object-position:60% 58%}
+  .ds-media::after{background:linear-gradient(90deg,#0B0B0B 0%,rgba(11,11,11,.55) 12%,rgba(11,11,11,0) 32%)}
+  .ds-copy{grid-column:1;grid-row:1;align-self:center;padding:clamp(28px,3.6vw,64px);max-width:none;gap:clamp(12px,1.6vh,16px)}
+  .ds h2{font-size:clamp(2.1rem,2.9vw,3.2rem);max-width:9.4em}
+  .ds-copy p{font-size:clamp(15px,1.1vw,18px);max-width:36ch}
+  .ds-specs li{height:32px;padding:0 14px;font-size:14px}
+  .ds .btn{height:48px;padding:0 26px;font-size:1rem}
+  .ds .text-link{font-size:1rem}
 }
 
 /* Quiz prompt */
 /* Find your fragrance: the home page quiz, same look */
-.quiz{background:var(--tile-b)}
-.quiz-in{max-width:1100px;margin:0 auto}
+.quiz{background:var(--tile-a)} /* page canvas, so the quiz, FAQ and footer alternate light, beige, beige-with-rule */
+.quiz-in{max-width:none;margin:0}
+@media (min-width:1500px){.qo-img{aspect-ratio:4/3!important}.qr-media{aspect-ratio:4/3!important}}
 .quiz-box[hidden],.quiz-result[hidden]{display:none}
 .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
 .quiz-back[disabled]{visibility:hidden}
@@ -339,7 +350,7 @@ p{margin:0}
   </section>
 
   <!-- COMPARE -->
-  <section class="sec alt" aria-labelledby="cmpTitle">
+  <section class="sec alt cmp-sec" aria-labelledby="cmpTitle">
     <div class="wrap">
       <div class="sec-head" data-reveal>
         <h2 id="cmpTitle">Side by side</h2>
